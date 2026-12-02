@@ -19,7 +19,7 @@ export type ImagenProducto = { src: string; width: number; height: number };
 /** Lo que cambia de un producto a otro (app/config/productos.json). */
 type SalesLandingProps = {
   imagen: ImagenProducto;
-  /** Texto a la izquierda de la línea, un elemento por renglón ("Estudiantes", "Gen 2 - 2026"). */
+  /** Texto a la izquierda de la línea, un elemento por renglón ("Estudiantes", "Gen 2 - 2026"). Vacío: no hay línea y el texto del logo va solo. */
   encabezado: string[];
   /** Texto del logo, a la derecha de la línea, un elemento por renglón. */
   textoLogo: string[];
@@ -58,6 +58,30 @@ function Renglones({ lineas }: { lineas: string[] }) {
     </span>
   ));
 }
+
+/**
+ * Una imagen más ancha que esto (ancho / alto) no es un personaje de cuerpo
+ * entero sino algo como un mockup de tarjetas: al alto de la pantalla quedaría
+ * más ancha que ella y taparía el contador. Se dibuja entonces en el espacio
+ * libre a la izquierda del contador, centrada en vertical.
+ */
+const PROPORCION_HORIZONTAL = 1.5;
+
+const CLASES_IMAGEN = {
+  // Personaje: apoyado en el borde inferior, a todo el alto disponible.
+  personaje:
+    "bottom-0 portrait:-left-[10vw] portrait:h-auto portrait:w-[120vw] landscape:left-0 landscape:h-[min(100dvh,56vw)] landscape:w-auto",
+  // Mockup o banner: pegado al borde izquierdo; en pantalla horizontal (TV)
+  // termina en 50vw, antes del contador, que empieza en 57.9vw. Flota en
+  // vertical, así que el 8 % inferior se desvanece: una sombra que el diseño
+  // dejó cortada en el borde de la imagen se vería como una franja de borde recto.
+  horizontal:
+    "left-0 h-auto [mask-image:linear-gradient(to_top,transparent,black_8%)] portrait:bottom-[6dvh] portrait:w-[92vw] landscape:top-1/2 landscape:w-[50vw] landscape:-translate-y-1/2",
+};
+const SIZES_IMAGEN = {
+  personaje: "(orientation: portrait) 120vw, 70vw",
+  horizontal: "(orientation: portrait) 92vw, 50vw",
+};
 
 const POLL_INTERVAL_MS = Math.max(1000, Number(process.env.NEXT_PUBLIC_SALES_POLL_MS) || 2000);
 /** Pausa entre celebraciones cuando llegan varias ventas juntas. */
@@ -160,6 +184,9 @@ export default function SalesLanding({ imagen, encabezado, textoLogo, colorDesta
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [simulateSale]);
 
+  const formatoImagen = imagen.width / imagen.height > PROPORCION_HORIZONTAL ? "horizontal" : "personaje";
+  const conEncabezado = encabezado.length > 0;
+
   // Capas, de atrás hacia delante: fondo → billetes → personaje → contenido.
   // Horizontal (TV/computador): personaje a la izquierda, contador a la derecha.
   // Vertical (móvil): encabezado y contador arriba, personaje abajo.
@@ -182,10 +209,10 @@ export default function SalesLanding({ imagen, encabezado, textoLogo, colorDesta
         width={imagen.width}
         height={imagen.height}
         alt=""
-        sizes="(orientation: portrait) 120vw, 70vw"
+        sizes={SIZES_IMAGEN[formatoImagen]}
         loading="eager"
         fetchPriority="high"
-        className="pointer-events-none absolute bottom-0 -z-10 max-w-none select-none portrait:-left-[10vw] portrait:h-auto portrait:w-[120vw] landscape:left-0 landscape:h-[min(100dvh,56vw)] landscape:w-auto"
+        className={`pointer-events-none absolute -z-10 max-w-none select-none ${CLASES_IMAGEN[formatoImagen]}`}
       />
 
       {MODO_PRUEBA.activo && (
@@ -199,11 +226,23 @@ export default function SalesLanding({ imagen, encabezado, textoLogo, colorDesta
           className="flex items-center portrait:gap-[2.6vw] landscape:gap-[0.95vw]"
           style={{ "--color-destacado": colorDestacado } as CSSProperties}
         >
-          <span className="text-right font-extrabold uppercase leading-[1.08] tracking-[-0.01em] portrait:text-[5.6vw] landscape:text-[2.3vw]">
-            <Renglones lineas={encabezado} />
-          </span>
-          <span aria-hidden="true" className="w-[2px] self-stretch bg-white/90" />
-          <span className="text-left font-black uppercase leading-[0.96] tracking-[-0.01em] portrait:text-[5.05vw] landscape:text-[1.88vw]">
+          {conEncabezado && (
+            <>
+              <span className="text-right font-extrabold uppercase leading-[1.08] tracking-[-0.01em] portrait:text-[5.6vw] landscape:text-[2.3vw]">
+                <Renglones lineas={encabezado} />
+              </span>
+              <span aria-hidden="true" className="w-[2px] self-stretch bg-white/90" />
+            </>
+          )}
+          {/* Sin encabezado, el texto del logo va solo, centrado y más grande:
+              un renglón de ~14 letras ocupa casi el ancho del recuadro. */}
+          <span
+            className={`font-black uppercase leading-[0.96] tracking-[-0.01em] ${
+              conEncabezado
+                ? "text-left portrait:text-[5.05vw] landscape:text-[1.88vw]"
+                : "text-center portrait:text-[8vw] landscape:text-[3.2vw]"
+            }`}
+          >
             <Renglones lineas={textoLogo} />
           </span>
         </h1>

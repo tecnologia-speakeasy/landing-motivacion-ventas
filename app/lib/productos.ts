@@ -18,7 +18,7 @@ export type Producto = {
   id: string;
   /** Ruta de la imagen del personaje dentro de public/ (p. ej. "/productos/personaje.png"). */
   imagen: string;
-  /** Texto a la izquierda de la línea, una entrada por renglón. */
+  /** Texto a la izquierda de la línea, una entrada por renglón. Vacío si el producto no lleva encabezado. */
   encabezado: string[];
   /** Texto del logo, a la derecha de la línea, una entrada por renglón. */
   textoLogo: string[];
@@ -58,6 +58,12 @@ function readLines(value: unknown, field: string): string[] {
   return lines.map((line: string) => line.trim());
 }
 
+/** El encabezado es opcional: sin el campo, con "" o con [], el texto del logo se muestra solo. */
+function readEncabezado(value: unknown, field: string): string[] {
+  const vacio = value === undefined || (typeof value === "string" && !value.trim()) || (Array.isArray(value) && value.length === 0);
+  return vacio ? [] : readLines(value, field);
+}
+
 function readProducto(clave: string, value: unknown): Producto {
   const at = `productos["${clave}"]`;
   if (!isObject(value)) fail(`${at} debe ser un objeto.`);
@@ -81,7 +87,7 @@ function readProducto(clave: string, value: unknown): Producto {
     id: id.trim().toLowerCase(),
     // "productos/x.png" y "/productos/x.png" son la misma imagen de public/.
     imagen: ruta.startsWith("/") ? ruta : `/${ruta}`,
-    encabezado: readLines(value.encabezado, `${at}.encabezado`),
+    encabezado: readEncabezado(value.encabezado, `${at}.encabezado`),
     textoLogo: readLines(value.textoLogo, `${at}.textoLogo`),
     colorDestacado: typeof colorDestacado === "string" ? colorDestacado : COLOR_DESTACADO,
   };

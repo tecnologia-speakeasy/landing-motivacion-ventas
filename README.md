@@ -81,8 +81,8 @@ La pantalla es una plantilla: todo lo que cambia de un programa a otro está en 
 | `nombre` | Nombre del programa en la cartera. Es informativo; `npm run local:setup` lo usa al crear el programa en local. |
 | `id` | Id del programa en la cartera de inventario (Administrativo → Cartera). Solo se cuentan sus compras. |
 | `imagen` | Ruta del personaje dentro de `public/`, por ejemplo `/productos/personaje-gen3.png` para `public/productos/personaje-gen3.png`. Sirve PNG, JPG o WebP con fondo transparente. |
-| `encabezado` | Texto a la izquierda de la línea. Cada elemento de la lista es un renglón. |
-| `textoLogo` | Texto del logo, a la derecha de la línea, en negrita gruesa. Cada elemento es un renglón. Los símbolos `®`, `™` y `©` salen pequeños y elevados, como en el logo. |
+| `encabezado` | Opcional. Texto a la izquierda de la línea. Cada elemento de la lista es un renglón. Si se quita el campo (o se deja en `[]`), no hay línea y `textoLogo` se muestra solo, centrado y más grande. |
+| `textoLogo` | Texto del logo, a la derecha de la línea (o solo, si no hay `encabezado`), en negrita gruesa. Cada elemento es un renglón. Los símbolos `®`, `™` y `©` salen pequeños y elevados, como en el logo. |
 | `colorDestacado` | Opcional. Color, en hexadecimal, de lo que se escribe entre asteriscos en `encabezado` o `textoLogo`: `"*INGLÉS* DESDE 0"` pinta solo "INGLÉS". Los asteriscos no se ven en pantalla. Si no se indica, se usa el fucsia de marca `#FF327D`. |
 
 **Agregar un producto nuevo:**
@@ -92,7 +92,16 @@ La pantalla es una plantilla: todo lo que cambia de un programa a otro está en 
 3. Pon esa clave en `productoActivo`.
 4. Despliega. Los productos se leen al compilar, así que el cambio llega a la pantalla con el siguiente despliegue (en local, al guardar).
 
-**Preparar la imagen:** recórtala al contenido, sin márgenes transparentes; la pantalla la ajusta al alto disponible, así que el espacio vacío hace que el dibujo se vea más pequeño. **Para reemplazar una imagen, guárdala con un nombre nuevo** (por ejemplo `regalo-black-2026-v2.png`) y actualiza `imagen` en el JSON: Next guarda las imágenes optimizadas hasta 4 horas y, con el mismo nombre, seguiría mostrando la anterior. En local también se puede borrar la carpeta `.next/dev/cache/images`.
+**Preparar la imagen:** recórtala al contenido, sin márgenes transparentes; la pantalla la ajusta al alto disponible, así que el espacio vacío hace que el dibujo se vea más pequeño.
+
+**Tamaño y forma.** La pantalla elige cómo mostrarla según su proporción:
+
+| Imagen | Cómo se ve | Tamaño mínimo para que se vea nítida (TV Full HD / TV 4K) |
+| --- | --- | --- |
+| **Personaje** (hasta 1,5 veces más ancha que alta) | Apoyada en el borde inferior izquierdo, a todo el alto de la pantalla. | 1100 / 2200 px de **alto** |
+| **Horizontal** (más de 1,5 veces más ancha que alta, como un mockup de tarjetas) | Pegada al borde izquierdo, centrada en vertical, a la mitad del ancho de la pantalla. El borde inferior se desvanece por si la sombra del diseño quedó cortada. | 1000 / 2000 px de **ancho** |
+
+Una imagen más pequeña se amplía y se ve borrosa: pide al diseño que la exporte a 3x o 4x. **Para reemplazar una imagen, guárdala con un nombre nuevo** (por ejemplo `regalo-black-2026-v2.png`) y actualiza `imagen` en el JSON: Next guarda las imágenes optimizadas hasta 4 horas y, con el mismo nombre, seguiría mostrando la anterior. En local también se puede borrar la carpeta `.next/dev/cache/images`.
 
 Si `productos.json` tiene un error (un id que no es UUID, una clave activa que no existe, una imagen que no está en `public/`), `npm run build` falla con un mensaje que dice qué corregir. `npm test` revisa también las imágenes de los productos que no están activos.
 

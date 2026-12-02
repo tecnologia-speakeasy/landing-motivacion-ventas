@@ -1,5 +1,5 @@
 {
-  "productoActivo": "blackFriday-2026",
+  "productoActivo": "vocabulario-dic-2026",
   "productos": {
     "gen2-2026": {
       "nombre": "APRENDE INGLÉS CON SPEAK EASY G2",
@@ -15,6 +15,13 @@
       "encabezado": ["Black Friday", "Nov - 2026"],
       "textoLogo": ["MI RUTINA DIARIA", "PARA APRENDER", "*INGLÉS* DESDE 0"],
       "colorDestacado": "#FF327D"
-    }
+    },
+    "vocabulario-dic-2026": {
+      "nombre": "VOCABULARIO DE PROFESIONES",
+      "id": "95495530-e4c7-4350-9150-569e4be587da",
+      "imagen": "/productos/voc.png",
+      "textoLogo": ["VOCABULARIO", "DE *PROFESIONES*"],
+      "colorDestacado": "#FF327D"
+    }    
   }
 }

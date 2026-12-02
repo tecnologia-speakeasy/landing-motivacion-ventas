@@ -45,6 +45,14 @@ describe("parseConfigProductos", () => {
     expect(productos.demo).toMatchObject({ clave: "demo", imagen: "/productos/demo.png", encabezado: ["Un renglón"] });
   });
 
+  it("acepta un producto sin encabezado (sin el campo, vacío o [])", () => {
+    const { nombre, id, imagen, textoLogo } = valido.productos.demo;
+    const sinCampo = { nombre, id, imagen, textoLogo };
+    for (const demo of [sinCampo, { ...sinCampo, encabezado: "" }, { ...sinCampo, encabezado: [] }]) {
+      expect(parseConfigProductos({ ...valido, productos: { demo } }).productos.demo.encabezado).toEqual([]);
+    }
+  });
+
   it("rechaza un productoActivo que no está en la lista", () => {
     expect(() => parseConfigProductos({ ...valido, productoActivo: "otro" })).toThrow(/productoActivo.*demo/);
   });
